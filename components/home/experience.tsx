@@ -28,13 +28,9 @@ function ExperienceRow({ experience }: { experience: Experience }) {
         )}
       </span>
 
-      {/* Two lines at every width: company and dates share the first,
-          role and location take the second. The dates used to drop below
-          the role on small screens, which is what pushed each entry to
-          three lines on a phone. */}
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="text-foreground min-w-0 truncate text-[15px] leading-snug font-semibold">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+          <h3 className="text-foreground min-w-0 text-[15px] leading-snug font-semibold">
             {experience.website ? (
               <a
                 href={experience.website}
@@ -54,7 +50,7 @@ function ExperienceRow({ experience }: { experience: Experience }) {
           </p>
         </div>
 
-        <p className="text-muted-foreground truncate text-[13px] leading-snug">
+        <p className="text-muted-foreground text-[13px] leading-snug">
           {experience.role} <span aria-hidden>•</span> {experience.location}
         </p>
       </div>

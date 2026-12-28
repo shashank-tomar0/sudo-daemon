@@ -27,10 +27,8 @@ For a production preview, stop the development server, run `npm run build`, then
 
 The contact form opens an email draft by default. To enable server delivery, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` and `SMTP_PASS` in `.env.local`. Optional overrides are `SMTP_FROM` and `CONTACT_TO`.
 
-For live contributions, set a server-only `GITHUB_TOKEN`. For a local snapshot with the GitHub CLI signed in, run the following command from the project root.
+GitHub activity uses a server-only `GITHUB_TOKEN` when configured and a public contribution feed as a fallback. Rate limits use process memory unless Upstash Redis is configured.
 
-```sh
-gh api graphql -f query='query{user(login:"shashank-tomar0"){contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount contributionLevel}}}}}}' --jq '.data.user.contributionsCollection.contributionCalendar' > .github-calendar.json
-```
+## Notebook and design
 
-The activity section hides when no data is available. Both the local snapshot and environment files are ignored by Git. Rate limits use process memory unless Upstash Redis is configured.
+Edit notes and book recommendations in `lib/content/notebook.ts` and `lib/content/books.ts`. Each note slug builds a static page and a sitemap entry. Read the [component research and release plan](docs/portfolio-research.md) and [third-party license](docs/licenses/adityaojha.txt).

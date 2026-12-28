@@ -25,11 +25,7 @@ export function Connect() {
     <section aria-labelledby={sectionIds.connect}>
       <SectionHeading id={sectionIds.connect}>Connect</SectionHeading>
 
-      {/* Three up as two rows on small screens; all six on one row from
-          md, where the column reaches its full 715px and the cells are
-          wide enough for the longest label. Labels truncate rather than
-          widen their cell, so the columns stay matched either way. */}
-      <ul className="grid grid-cols-3 gap-2 px-4 py-5 sm:px-5 md:grid-cols-6">
+      <ul className="grid grid-cols-2 min-[370px]:grid-cols-3 gap-2 px-4 py-5 sm:px-5 md:grid-cols-6">
         {socialLinks.map((item) => {
           const Icon = icons[item.icon]
 

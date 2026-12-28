@@ -1,27 +1,49 @@
+import { ArrowUp, ArrowUpRight, Mail } from "lucide-react"
+
+import { GitHubIcon } from "@/components/icons/brand"
+import { FooterScene } from "@/components/layout/footer-scene"
 import { HatchRule } from "@/components/layout/rules"
-import { DotField } from "@/components/layout/dot-field"
-import { footer } from "@/lib/content/site"
+import { profile } from "@/lib/content/profile"
+import styles from "./footer-scene.module.css"
+
+const invitation = "What are you building?"
 
 export function Footer() {
   return (
-    <footer>
+    <footer className="bg-background relative overflow-hidden">
       <HatchRule />
-      <div className="flex flex-col items-center justify-center py-6">
-        <p className="text-foreground/70 text-center text-sm">
-          {footer.text}{" "}
-          <a
-            href={footer.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-foreground/90 link-underline font-semibold"
-          >
-            {footer.developer}
+      <FooterScene
+        topLink={
+          <a href="#top" className={styles.topLink}>
+            Back to top <ArrowUp size={14} aria-hidden />
           </a>
-          <br />© {new Date().getFullYear()}. {footer.note}
+        }
+      >
+        <h2 className="text-center font-serif text-2xl leading-snug tracking-tight text-balance italic sm:text-[28px]">
+          {invitation.split(" ").map((word, index) => (
+            <span key={word}>
+              {index > 0 && " "}
+              <span className={styles.word} style={{ animationDelay: `${index * 75}ms` }}>
+                {word}
+              </span>
+            </span>
+          ))}
+        </h2>
+        <div className={styles.links}>
+          <a href={`mailto:${profile.email}`}>
+            <Mail size={15} aria-hidden />
+            Email me
+          </a>
+          <a href={profile.github} target="_blank" rel="noopener noreferrer">
+            <GitHubIcon className="size-3.5" />
+            GitHub
+            <ArrowUpRight size={13} aria-hidden />
+          </a>
+        </div>
+        <p className={styles.credit}>
+          © {new Date().getFullYear()} {profile.name} · India
         </p>
-      </div>
-      <HatchRule />
-      <DotField className="h-28 min-h-20 sm:h-32" />
+      </FooterScene>
     </footer>
   )
 }

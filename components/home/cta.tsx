@@ -19,7 +19,7 @@ export function CTA() {
       // No bottom padding of its own: the venn section's py-8 closes the
       // panel, so the gap under the button matches the one above the
       // circles. Adding any here would double up against it.
-      className="flex w-full flex-col items-center px-5 pt-2 pb-0 sm:px-10"
+      className="flex w-full scroll-mt-20 flex-col items-center px-5 pt-2 pb-0 sm:px-10"
     >
         <p className="mb-5 text-center text-sm text-balance opacity-70 md:text-lg">
           Still reading? That means something clicked. Let’s talk.

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import {
   ArrowUpRight,
+  BookOpen,
   FileText,
   Home,
   Laptop,
@@ -35,6 +36,7 @@ import { cn } from "@/lib/utils"
 const pages = [
   { name: "Home", href: "/", icon: Home },
   { name: "Projects", href: "/projects", icon: Laptop },
+  { name: "Notebook", href: "/notebook", icon: BookOpen },
   { name: "Contact", href: "/contact", icon: Send },
 ]
 
@@ -182,7 +184,7 @@ export function CommandMenu({
   )
 }
 
-/** Desktop trigger that mirrors the shortcut it responds to. */
+/** Search trigger that mirrors the shortcut it responds to. */
 export function CommandTrigger({
   onClick,
   className,
@@ -201,8 +203,8 @@ export function CommandTrigger({
       )}
     >
       <Search className="size-3.5" aria-hidden />
-      <span>Search</span>
-      <kbd className="bg-muted text-muted-foreground rounded px-1 py-px font-mono text-[10px] leading-4">
+      <span className="hidden md:inline">Search</span>
+      <kbd className="bg-muted text-muted-foreground hidden md:inline rounded px-1 py-px font-mono text-[10px] leading-4">
         ⌘K
       </kbd>
     </button>

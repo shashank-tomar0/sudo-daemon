@@ -4,7 +4,12 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/cv", destination: "/cv.pdf", permanent: false },
-      { source: "/blogs/:path*", destination: "/#projects", permanent: false },
+      ...["talentscout-forensics", "veridian-autonomous-factchecking"].map((slug) => ({
+        source: `/blogs/${slug}`,
+        destination: `/notebook/${slug}`,
+        permanent: false,
+      })),
+      { source: "/blogs/:path*", destination: "/notebook", permanent: false },
       { source: "/opensource", destination: "https://github.com/shashank-tomar0", permanent: false },
       { source: "/projects/:id([a-zA-Z0-9_-]+)", destination: "/projects", permanent: false },
     ]

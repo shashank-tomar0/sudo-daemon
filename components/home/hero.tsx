@@ -29,7 +29,7 @@ export function Hero() {
           <RoleCycle roles={profile.roles} />
         </p>
 
-        <div className="mt-2 flex flex-wrap items-center gap-2">
+        <div className="mt-2 flex flex-wrap items-center gap-1 min-[370px]:gap-2 max-[369px]:[&>a]:px-1">
           <a
             href={profile.resumeUrl}
             target="_blank"

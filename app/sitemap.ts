@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next"
 
+import { notes } from "@/lib/content/notebook"
 import { siteUrl } from "@/lib/content/site"
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -13,6 +14,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    { url: `${siteUrl}/notebook`, lastModified, changeFrequency: "weekly", priority: 0.9 },
+    ...notes.map(({ slug }) => ({
+      url: `${siteUrl}/notebook/${slug}`,
+      lastModified,
+      priority: 0.8,
+    })),
     {
       url: `${siteUrl}/contact`,
       lastModified,
