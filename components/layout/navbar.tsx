@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { Menu, FolderOpen, NotebookText, Send } from "lucide-react"
 
 import { Container } from "@/components/layout/container"
+import { MusicToggle } from "@/components/common/music-toggle"
 import { SoundToggle } from "@/components/common/sound-toggle"
 import { ThemeToggle } from "@/components/common/theme-toggle"
 import {
@@ -40,7 +41,7 @@ export function Navbar() {
               aria-current={pathname === "/" ? "page" : undefined}
               className="flex h-11 items-center focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-[3px]"
             >
-              <span className="font-pixel text-xl leading-none sm:text-2xl tracking-wide uppercase">
+              <span className="font-pixel text-xl max-[355px]:text-base leading-none sm:text-2xl tracking-wide uppercase">
                 {profile.wordmark}
               </span>
               <span className="sr-only">- home</span>
@@ -72,6 +73,7 @@ export function Navbar() {
                 className="h-11 justify-center gap-1.5 border-0 bg-transparent px-2 max-md:w-10 max-md:px-0 max-md:[&_svg]:size-4"
               />
               <div className="bg-secondary flex rounded-full">
+                <MusicToggle />
                 <SoundToggle className="size-9 sm:size-10" />
                 <ThemeToggle className="size-9 sm:size-10" />
               </div>
