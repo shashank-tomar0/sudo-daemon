@@ -9,7 +9,7 @@ import { Footer } from "@/components/layout/footer"
  */
 export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-dvh">
+    <div id="top" className="min-h-dvh">
       <a
         href="#main"
         className="focus:bg-background focus:ring-ring/50 sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-md focus:border focus:px-3 focus:py-2 focus:text-sm focus:ring-[3px]"

@@ -1,5 +1,7 @@
 import { HatchRule } from "@/components/layout/rules"
 import { InteractiveDots } from "@/components/home/interactive-dots"
+import { SectionRail } from "@/components/layout/section-rail"
+import { NotebookSection } from "@/components/home/notebook-section"
 import { Hero } from "@/components/home/hero"
 import { About } from "@/components/home/about"
 import { Connect } from "@/components/home/connect"
@@ -14,6 +16,7 @@ import { CTA } from "@/components/home/cta"
 export default function HomePage() {
   return (
     <main>
+      <SectionRail />
       <InteractiveDots className="screen-line-bottom h-24 w-full sm:h-32" />
       <Hero />
 
@@ -31,6 +34,9 @@ export default function HomePage() {
 
       <HatchRule />
       <ProjectsSection />
+
+      <HatchRule />
+      <NotebookSection />
 
       <HatchRule />
       <Stack />

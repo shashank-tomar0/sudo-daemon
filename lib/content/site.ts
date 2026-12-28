@@ -14,8 +14,9 @@ export const socialPreviewImage = {
 
 export const navLinks = [
   { name: "Projects", href: "/projects" },
+  { name: "Notebook", href: "/notebook" },
   { name: "Contact", href: "/contact" },
-]
+] as const
 
 /** In-page anchors, kept in one place so the nav and the sections agree. */
 export const sectionIds = {
@@ -23,6 +24,7 @@ export const sectionIds = {
   connect: "connect",
   experience: "experience",
   projects: "projects",
+  notebook: "notebook",
   stack: "stack",
   activity: "activity",
   achievements: "achievements",

@@ -10,7 +10,7 @@ import type { Project } from "@/lib/content/projects"
 import { cn } from "@/lib/utils"
 
 /** The skill badge, trimmed a little to sit on the title's line. */
-const projectButtonClass = cn(chipClass, "gap-1 px-1.5 py-0.5")
+const projectButtonClass = cn(chipClass, "gap-1 px-1 py-0.5")
 
 /**
  * Projects with a clip show it in place of the still on hover or focus.
@@ -138,12 +138,12 @@ export function ProjectCard({ project }: { project: Project }) {
 
       {/* The skill badge with its brand mark, held at the size these
           already were - only the styling is borrowed, not the scale. */}
-      <ul className="flex flex-wrap gap-1.5">
+      <ul className="flex flex-wrap gap-1">
         {project.technologies.slice(0, 4).map((tech) => (
           <li key={tech} className="flex">
-            <span className={cn(chipClass, "gap-1 px-1.5 py-0.5 text-[11px]")}>
+            <span className={cn(chipClass, "gap-1 px-1 py-0.5 text-[11px]")}>
               <TechIcon slug={slugForTech(tech)} className="size-3 shrink-0" />
-              {tech}
+              {tech === "WebAssembly" ? "Wasm" : tech}
             </span>
           </li>
         ))}

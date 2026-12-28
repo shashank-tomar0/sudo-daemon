@@ -1,180 +1,203 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { LoaderIcon } from "lucide-react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
+import { ArrowUpRight, LoaderIcon } from "lucide-react"
 
 import { SectionHeading } from "@/components/layout/section-heading"
-import {
-  type Activity,
-  ContributionGraph,
-  ContributionGraphBlock,
-  ContributionGraphCalendar,
-  ContributionGraphFooter,
-  ContributionGraphLegend,
-  ContributionGraphTotalCount,
-} from "@/components/ui/contribution-graph"
+import { profile } from "@/lib/content/profile"
 import { sectionIds } from "@/lib/content/site"
 
-type ContributionDay = {
-  date: string
-  contributionCount: number
-  contributionLevel: string
-}
+import styles from "./github-activity.module.css"
 
-/** The GraphQL calendar reports quartile names; the graph wants 0–4. */
-const levelByQuartile: Record<string, number> = {
-  NONE: 0,
-  FIRST_QUARTILE: 1,
-  SECOND_QUARTILE: 2,
-  THIRD_QUARTILE: 3,
-  FOURTH_QUARTILE: 4,
-}
+type Day = { date: string; count: number; level: number }
+type CalendarData = { days: Day[]; totalContributions: number }
+type Tooltip = { label: string; left: number; top: number }
 
-type HoveredDay = { count: number; label: string; x: number; y: number }
+const dateFormat = new Intl.DateTimeFormat("en-US", {
+  month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+})
+const monthFormat = new Intl.DateTimeFormat("en-US", { month: "short", timeZone: "UTC" })
 
-/** "Aug 26, 2026" from the ISO date the cell carries. */
-function dayLabel(iso: string) {
-  return new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  })
-}
+function Calendar({ days, totalContributions }: CalendarData) {
+  const viewport = useRef<HTMLDivElement>(null)
+  const [active, setActive] = useState(days.length - 1)
+  const [tooltip, setTooltip] = useState<Tooltip | null>(null)
 
-/** "2025-26" for a range that straddles new year, "2026" for one that doesn't. */
-function rangeLabel(activities: Activity[]) {
-  const first = activities[0]?.date.slice(0, 4)
-  const last = activities.at(-1)?.date.slice(0, 4)
-  if (!first || !last) return String(new Date().getFullYear())
-  return first === last ? first : `${first}-${last.slice(2)}`
-}
-
-/**
- * Reads /api/github. The section removes itself entirely if the feed is
- * unavailable rather than showing an error a visitor cannot act on.
- */
-export function GitHubActivity() {
-  const [activities, setActivities] = useState<Activity[] | null>(null)
-  const [total, setTotal] = useState(0)
-  const [failed, setFailed] = useState(false)
-  const [hovered, setHovered] = useState<HoveredDay | null>(null)
-
-  useEffect(() => {
-    let cancelled = false
-
-    const load = async () => {
-      try {
-        const response = await fetch("/api/github")
-        if (!response.ok) throw new Error("Request failed")
-        const data = await response.json()
-        if (cancelled) return
-        setActivities(
-          data.weeks.flatMap((week: { contributionDays: ContributionDay[] }) =>
-            week.contributionDays.map((day) => ({
-              date: day.date,
-              count: day.contributionCount,
-              level: levelByQuartile[day.contributionLevel] ?? 0,
-            }))
-          )
-        )
-        setTotal(data.totalContributions)
-      } catch {
-        if (!cancelled) setFailed(true)
+  useLayoutEffect(() => {
+    const el = viewport.current!
+    const resize = new ResizeObserver(() => {
+      el.scrollLeft = el.scrollWidth
+      setTooltip(null)
+    })
+    resize.observe(el)
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        el.classList.add(styles.visible)
+        observer.disconnect()
       }
-    }
-
-    void load()
+    })
+    observer.observe(el)
     return () => {
-      cancelled = true
+      observer.disconnect()
+      resize.disconnect()
     }
   }, [])
 
-  const handleCellHover = useCallback((event: React.MouseEvent) => {
-    const cell = event.target as SVGRectElement
-    const { date, count } = cell.dataset
-    if (!date || count === undefined) {
-      setHovered(null)
+  const { cells, bestStreak, activeDays, weeks } = useMemo(() => {
+    const offset = new Date(days[0].date).getUTCDay()
+    const weeks = Math.ceil((days.length + offset) / 7)
+    let activeDays = 0, streak = 0, bestStreak = 0
+
+    const cells = days.map(({ date, count, level }, index) => {
+      if (count) activeDays++
+      streak = count ? streak + 1 : 0
+      bestStreak = Math.max(streak, bestStreak)
+      const day = new Date(date)
+      const row = day.getUTCDay()
+      const week = Math.floor((index + offset) / 7)
+      const showMonth = !row && day.getUTCDate() <= 7 && week <= weeks - 3
+      return {
+        label: `${count} contribution${count === 1 ? "" : "s"} on ${dateFormat.format(day)}`,
+        date, row, week, level,
+        month: showMonth ? monthFormat.format(day) : undefined,
+      }
+    })
+    return { cells, bestStreak, activeDays, weeks }
+  }, [days])
+
+  function inspect(cell: HTMLElement, focus = false) {
+    if (cell.dataset.index === undefined) return
+    const index = Number(cell.dataset.index)
+    if (focus) setActive(index)
+    const box = cell.getBoundingClientRect()
+    const host = viewport.current!.getBoundingClientRect()
+    if (box.right < host.left || box.left > host.right) {
+      setTooltip(null)
       return
     }
-
-    // Positioned against the section box, not the scrolling calendar, so
-    // the tooltip stays put when the graph is scrolled sideways.
-    const container = event.currentTarget.closest("section")
-    if (!container) return
-    const cellBox = cell.getBoundingClientRect()
-    const containerBox = container.getBoundingClientRect()
-
-    setHovered({
-      count: Number(count),
-      label: dayLabel(date),
-      x: cellBox.left + cellBox.width / 2 - containerBox.left,
-      y: cellBox.top - containerBox.top,
+    setTooltip({
+      label: cells[index].label,
+      left: box.left + box.width / 2 - host.left,
+      top: box.top - host.top,
     })
-  }, [])
+  }
 
-  const labels = useMemo(
-    () =>
-      activities
-        ? { totalCount: `{{count}} contributions in ${rangeLabel(activities)}` }
-        : undefined,
-    [activities]
-  )
+  function navigate(event: KeyboardEvent<HTMLDivElement>) {
+    const jumps: Record<string, number> = {
+      ArrowLeft: active - 7, ArrowRight: active + 7,
+      ArrowUp: active - 1, ArrowDown: active + 1,
+      Home: 0, End: days.length - 1,
+    }
+    if (event.key === "Escape") setTooltip(null)
+    if (!Object.hasOwn(jumps, event.key)) return
+    event.preventDefault()
+    const next = Math.max(0, Math.min(days.length - 1, jumps[event.key]))
+    const button = event.currentTarget.querySelector<HTMLButtonElement>(`[data-index="${next}"]`)
+    button?.focus()
+  }
 
-  if (failed || activities?.length === 0) return null
+  const buttons = useMemo(() => cells.map(({ date, row, week, level, label, month }, index) => (
+    <button
+      type="button"
+      key={date}
+      data-index={index}
+      data-month={month}
+      aria-label={label}
+      tabIndex={index === active ? 0 : -1}
+      className={styles.day}
+      style={{ gridRow: row + 1, gridColumn: week + 1 }}
+    >
+      <span style={{ backgroundColor: `var(--contrib-${level})`, animationDelay: `${week * 8}ms` }} />
+    </button>
+  )), [active, cells])
 
   return (
-    <section aria-labelledby={sectionIds.activity}>
-      <SectionHeading id={sectionIds.activity}>Activity</SectionHeading>
-
-      <div className="relative px-4 py-5" onMouseLeave={() => setHovered(null)}>
-        {hovered && (
-          <div
-            role="status"
-            className="bg-foreground text-background pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-full rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap shadow-md"
-            style={{ left: hovered.x, top: hovered.y - 6 }}
-          >
-            {hovered.count === 1 ? "1 contribution" : `${hovered.count} contributions`}
-            {" on "}
-            {hovered.label}
+    <div className={styles.calendar}>
+      <div className={styles.map}>
+        <div
+          ref={viewport}
+          className={`${styles.viewport} no-scrollbar`}
+          role="group"
+          aria-label="Daily contributions. Use arrow keys to explore, Home for the first date, End for the latest."
+          onKeyDown={navigate}
+          onFocus={(event) => inspect(event.target, true)}
+          onBlur={() => setTooltip(null)}
+          onPointerOver={(event) => inspect(event.target as HTMLElement)}
+          onPointerLeave={(event) => { if (event.pointerType !== "touch") setTooltip(null) }}
+          onClick={(event) => inspect(event.target as HTMLElement)}
+          onScroll={() => {
+            const el = viewport.current!
+            if (el.contains(document.activeElement)) inspect(document.activeElement as HTMLElement)
+            else setTooltip(null)
+          }}
+        >
+          <div className={styles.grid} style={{ gridTemplateColumns: `repeat(${weeks}, minmax(var(--step), 1fr))` }}>
+            {buttons}
           </div>
-        )}
-
-        {activities ? (
-          <ContributionGraph
-            className="mx-auto font-mono"
-            data={activities}
-            totalCount={total}
-            fontSize={11}
-            blockSize={9}
-            blockMargin={3}
-            labels={labels}
-          >
-            {/* One delegated listener rather than 370 per-cell handlers;
-                every rect already carries its date and count as data-*. */}
-            <ContributionGraphCalendar
-              className="no-scrollbar"
-              onMouseOver={handleCellHover}
-            >
-              {({ activity, dayIndex, weekIndex }) => (
-                <ContributionGraphBlock
-                  activity={activity}
-                  dayIndex={dayIndex}
-                  weekIndex={weekIndex}
-                />
-              )}
-            </ContributionGraphCalendar>
-
-            <ContributionGraphFooter>
-              <ContributionGraphTotalCount className="text-foreground" />
-              <ContributionGraphLegend />
-            </ContributionGraphFooter>
-          </ContributionGraph>
-        ) : (
-          <div className="flex h-[162px] items-center justify-center">
-            <LoaderIcon className="text-foreground animate-spin" aria-label="Loading contributions" />
+        </div>
+        {tooltip && (
+          <div role="tooltip" className={styles.tooltip} style={{
+            left: `clamp(7rem, ${tooltip.left}px, 100% - 7rem)`,
+            top: tooltip.top,
+          }}>
+            {tooltip.label}
           </div>
         )}
       </div>
+      <div className={styles.summary}>
+        <p><strong>{totalContributions.toLocaleString("en-US")}</strong> contributions in the last year</p>
+        <div className={styles.legend} aria-hidden="true">
+          Less
+          {[0, 1, 2, 3, 4].map((level) => (
+            <span key={level} style={{ backgroundColor: `var(--contrib-${level})` }} />
+          ))}
+          More
+        </div>
+      </div>
+      <p className={styles.stats}>{activeDays} active days · Longest streak {bestStreak} {bestStreak === 1 ? "day" : "days"}</p>
+    </div>
+  )
+}
+
+export function GitHubActivity() {
+  const [calendar, setCalendar] = useState<CalendarData | null>(null)
+  const [failed, setFailed] = useState(false)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    async function load() {
+      try {
+        const response = await fetch("/api/github", { signal: controller.signal })
+        if (!response.ok) throw new Error()
+        const data = await response.json()
+        if (!data.days?.length) throw new Error()
+        setCalendar(data)
+      } catch {
+        if (!controller.signal.aborted) setFailed(true)
+      }
+    }
+    void load()
+    return () => controller.abort()
+  }, [])
+
+  return (
+    <section aria-labelledby={sectionIds.activity}>
+      <SectionHeading id={sectionIds.activity} action={
+        <a href={profile.github} target="_blank" rel="noopener noreferrer" className={styles.handle}>
+          @{profile.handle} <ArrowUpRight size={14} aria-hidden="true" />
+        </a>
+      }>
+        Activity
+      </SectionHeading>
+      {calendar ? <Calendar {...calendar} /> : failed ? (
+        <p className="px-4 py-5 text-sm text-muted-foreground">
+          The calendar is unavailable. <a className="underline" href={profile.github}>View activity on GitHub</a>
+        </p>
+      ) : (
+        <div className="flex h-48 items-center justify-center">
+          <LoaderIcon className="motion-safe:animate-spin" aria-label="Loading contributions" />
+        </div>
+      )}
     </section>
   )
 }

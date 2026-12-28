@@ -56,7 +56,7 @@ export function LenisSmoothScroll() {
       document.documentElement.style.scrollBehavior = "auto"
 
       const lenis = new Lenis({
-        anchors: true,
+        anchors: { offset: -80 },
         autoRaf: false,
         // `lerp` is the whole feel. It is the fraction of the remaining
         // distance covered each frame, so higher is faster: 0.1 needed
