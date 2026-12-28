@@ -1,184 +1,63 @@
-/* Scene and orbit adapted from Aditya Ojha's MIT-licensed portfolio. */
-.scene {
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.stack {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: clamp(3rem, 8vw, 4.5rem) 1rem 0;
-  text-align: center;
-}
-
 .word {
-  display: inline-block;
+  opacity: 0;
+  transform: translateY(6px);
+  filter: blur(4px);
+  transition:
+    opacity 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 0ms),
+    transform 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 0ms),
+    filter 650ms cubic-bezier(0.22, 1, 0.36, 1) var(--word-delay, 0ms);
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 1.25rem;
+.item {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 550ms cubic-bezier(0.22, 1, 0.36, 1) var(--item-delay, 0ms),
+    transform 550ms cubic-bezier(0.22, 1, 0.36, 1) var(--item-delay, 0ms);
 }
 
-.links a,
-.topLink {
-  display: inline-flex;
-  min-height: 2.5rem;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding-inline: 1rem;
-  border: 1px solid var(--border);
-  border-radius: 9999px;
-  background: var(--muted);
-  color: var(--foreground);
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: background-color 180ms, border-color 180ms;
+.stack[data-visible="true"] .word {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0px);
 }
 
-.links a:hover,
-.topLink:hover {
-  background: var(--background);
-  border-color: var(--ring);
+.stack[data-visible="true"] .item {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.links a:focus-visible,
-.topLink:focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 3px;
+.earthStage {
+  opacity: 0;
+  transform: translateY(40px);
+  transition:
+    opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1100ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.credit,
-.topLink {
-  font: 400 0.6875rem/1.5 var(--font-geist-mono), monospace;
-  letter-spacing: 0.06em;
+.earthStage[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.credit {
-  margin-top: 1rem;
-  color: color-mix(in oklab, var(--foreground) 70%, var(--background));
+.earthParallax {
+  transform: translate3d(var(--earth-x, 0px), var(--earth-y, 0px), 0)
+    rotate(var(--earth-r, 0deg));
+  transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.stage {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: 192px;
-  margin-top: 1rem;
-  overflow: hidden;
-}
-
-@media (min-width: 640px) {
-  .stage { height: 208px; }
-}
-
-.topLink {
-  position: relative;
-  z-index: 1;
-  background: color-mix(in srgb, var(--background) 83%, transparent);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 3px 16px rgb(0 0 0 / 9%);
-}
-
-.sky {
-  position: absolute;
-  pointer-events: none;
-  top: 0;
-  left: 50%;
-  translate: -50% 0;
-  width: max(720px, 100% + 24px);
-  height: 100%;
-  transform-origin: center bottom;
-  color: #133667;
-}
-
-:global(.dark) .sky {
-  color: #86bef3;
-}
-
-.sky canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-}
-
-:global(.dark) .sky canvas {
-  filter: brightness(0.85) saturate(1.15);
-}
-
-.satellite {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 48px;
-  height: 36px;
-  transform: translate(-120px, 2px) rotate(-28deg);
-}
-
-.stage:not([data-rendered]) .sky::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 20%;
-  width: 136%;
-  aspect-ratio: 1;
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(#2370be 1px, transparent 1.25px) 0 0 / 4px 4px,
-              linear-gradient(135deg, #a9dcf9, #2370be);
-}
-
-.stage::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  inset: auto 0 0;
-  height: 40px;
-  background: repeating-conic-gradient(var(--background) 0% 25%, transparent 0% 50%) 0 0 / 8px 8px;
-  mask-image: linear-gradient(to top, #000, transparent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .scene[data-visible] .word {
-    animation: word 650ms var(--ease) backwards;
+@media (prefers-reduced-motion: reduce) {
+  .word,
+  .item,
+  .earthStage {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    transition: none !important;
   }
 
-  .scene[data-visible] .links {
-    animation: lift 550ms var(--ease) 160ms backwards;
+  .earthParallax {
+    transform: none !important;
+    transition: none !important;
   }
-
-  .scene[data-visible] .credit {
-    animation: lift 550ms var(--ease) 320ms backwards;
-  }
-
-  .stage[data-visible] {
-    animation: rise 1100ms var(--ease) backwards;
-  }
-
-  .scene[data-visible] .links:focus-within,
-  .stage:focus-within {
-    animation: none;
-  }
-
-  .sky {
-    transform: translate3d(var(--shift-x, 0px), var(--shift-y, 0px), 0) rotate(var(--tilt, 0deg));
-    transition: transform 380ms var(--ease);
-  }
-}
-
-@keyframes word {
-  from { opacity: 0; transform: translateY(6px); filter: blur(4px); }
-}
-
-@keyframes lift {
-  from { opacity: 0; transform: translateY(12px); }
-}
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(40px); }
 }

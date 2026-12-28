@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next"
 import { GeistMono } from "geist/font/mono"
 import "@fontsource-variable/pixelify-sans"
+import "@fontsource-variable/dm-sans/wght.css"
+import "@fontsource/instrument-serif/latin-400.css"
+import "@fontsource/instrument-serif/latin-400-italic.css"
+import "@fontsource/caveat/latin-400.css"
 import { profile } from "@/lib/content/profile"
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/next"
@@ -103,21 +107,6 @@ export default function RootLayout({
       className={GeistMono.variable}
     >
       <head>
-        {/* Satoshi lives on Fontshare, not Google Fonts, so next/font
-            cannot self-host it. The `@variable` sheet ends with a
-            300..900 face; declared last, it wins font matching for every
-            weight, so one file covers the lot - including the 600 that
-            the static weights skip. */}
-        <link rel="preconnect" href="https://api.fontshare.com" />
-        <link
-          rel="preconnect"
-          href="https://cdn.fontshare.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="stylesheet"
-          href="https://api.fontshare.com/v2/css?f%5B%5D=satoshi@variable&display=swap"
-        />
         <StructuredData />
       </head>
       <body className="min-h-dvh font-sans antialiased">

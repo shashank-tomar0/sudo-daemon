@@ -48,7 +48,7 @@ export function MusicToggle() {
         aria-label={label}
         title={label}
         onClick={toggle}
-        className="focus-visible:ring-ring/50 flex size-9 items-center justify-center gap-0.5 rounded-full outline-none hover:bg-black/5 focus-visible:ring-[3px] sm:size-10 dark:hover:bg-white/10"
+        className="focus-visible:ring-ring/50 flex size-9 items-center justify-center gap-0.5 rounded-full outline-none hover:bg-black/5 focus-visible:ring-[3px] sm:size-9 dark:hover:bg-white/10"
       >
         <Icon size={15} aria-hidden />
         {playing && (

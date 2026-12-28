@@ -3,8 +3,6 @@ import { Code2, FileText, Mail, Send } from "lucide-react"
 
 import { GitHubIcon, LinkedInIcon } from "@/components/icons/brand"
 import { SectionHeading } from "@/components/layout/section-heading"
-import { contactButtonClass } from "@/lib/button-styles"
-import { cn } from "@/lib/utils"
 import { socialLinks, type SocialLink } from "@/lib/content/profile"
 import { sectionIds } from "@/lib/content/site"
 
@@ -25,7 +23,7 @@ export function Connect() {
     <section aria-labelledby={sectionIds.connect}>
       <SectionHeading id={sectionIds.connect}>Connect</SectionHeading>
 
-      <ul className="grid grid-cols-2 min-[370px]:grid-cols-3 gap-2 px-4 py-5 sm:px-5 md:grid-cols-6">
+      <ul className="grid grid-cols-2 min-[370px]:grid-cols-3 gap-2 px-6 py-5 md:grid-cols-6">
         {socialLinks.map((item) => {
           const Icon = icons[item.icon]
 
@@ -37,7 +35,7 @@ export function Connect() {
                   data-ui-feedback="tap"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={cn(contactButtonClass, "w-full")}
+                  className="tool-face flex w-full items-center justify-center gap-1.5 rounded-lg px-1 text-xs font-medium"
                 >
                   <Icon className="size-3.5 shrink-0" />
                   <span className="truncate">{item.name}</span>
@@ -46,7 +44,7 @@ export function Connect() {
                 <Link
                   href={item.href}
                   data-ui-feedback="tap"
-                  className={cn(contactButtonClass, "w-full")}
+                  className="tool-face flex w-full items-center justify-center gap-1.5 rounded-lg px-1 text-xs font-medium"
                 >
                   <Icon className="size-3.5 shrink-0" />
                   <span className="truncate">{item.name}</span>

@@ -28,3 +28,7 @@ Check production builds, staging preview, route continuity, responsive layouts a
 Track dependencies in the [GitHub milestone](https://github.com/shashank-tomar0/sudo-daemon/milestone/1). Issues 1–5 move the existing app onto the current Vercel project after a clean build, browser checks and preview. Issues 6–12 add the interactions above to that verified release. Each batch uses a staging branch, a review of the diff and a preview check before merging to main. Confirm custom domain routing afterward. Roll back with a revert of the release merge if necessary. The original deployment is also tagged `pre-portfolio-refresh-2026-12`.
 
 The Next.js App Router builds note pages from typed local data. The search list, book controls, section rail and interactive calendar run on the client. Only the server queries activity providers. Reuse the existing page shell, typography, theme and feedback hooks. See the [license notice](licenses/adityaojha.txt) for adapted reference code.
+
+## Header and footer revision
+
+The fluid banner, globe and satellite, scene transitions, handwritten notes and bottom dissolve use the [MIT-licensed source at 221faf0](https://github.com/AdityaKodez/adityaojha/tree/221faf06ae8854e8210633e9150ba7f9f3c1182c). See [the license](licenses/adityaojha.txt). The sticky header overlays the canvas and shows the rolling annual contribution sum from the existing GitHub route. The mobile menu floats at the bottom left. The footer uses Shashank’s email, GitHub and notebook. The quote is attributed to Marcus Aurelius, Meditations 5.16.

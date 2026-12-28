@@ -36,13 +36,13 @@ export function TextCycle({
   const reduceMotion = useReducedMotion()
 
   useEffect(() => {
-    if (items.length < 2) return
+    if (items.length < 2 || reduceMotion) return
     const id = window.setInterval(
       () => setIndex((value) => (value + 1) % items.length),
       holdMs
     )
     return () => window.clearInterval(id)
-  }, [items.length, holdMs])
+  }, [items.length, holdMs, reduceMotion])
 
   const widest = useMemo(
     () =>
@@ -68,7 +68,7 @@ export function TextCycle({
       <span
         aria-hidden
         className={cn(
-          "relative inline-block overflow-hidden align-bottom",
+          "relative isolate inline-block overflow-hidden align-bottom [clip-path:inset(0)]",
           boxClassName
         )}
       >

@@ -1,53 +1,46 @@
+/* Raised controls adapted from Aditya Ojha's site header, MIT. */
 .tab {
   display: inline-flex;
   align-items: center;
+  gap: 3px;
   height: 44px;
-  outline: none;
+  border-radius: 16px;
+  outline-offset: 3px;
+}
+
+.face, .tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 29px;
+  border-radius: 999px;
+  background: linear-gradient(var(--background), color-mix(in oklab, var(--secondary) 94%, var(--foreground)));
+  box-shadow: inset 0 1px 0 #fff2, inset 0 -1px 0 var(--border), 0 0 0 1px var(--border), 0 2px 4px #0001;
 }
 
 .face {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 29px;
-  padding-inline: 11px;
-  font-size: 13px;
+  padding-inline: 13px;
+  font-size: 12px;
   font-weight: 500;
-  border-radius: 1rem;
-  background: linear-gradient(var(--background), var(--secondary));
-  box-shadow: inset 0 -1px 0 var(--border), 0 0 0 1px var(--border), 0 2px 3px #0001;
-  transition: box-shadow 180ms, color 180ms;
 }
 
-.face svg {
+.tile {
+  width: 29px;
+  border-radius: 9px;
   color: light-dark(#2965bd, #8bb9ff);
   transition: transform 260ms cubic-bezier(.2,.9,.3,1.6);
 }
 
-.tab:nth-child(2) svg {
-  color: light-dark(#c05d16, #ffc17a);
-}
-
-.tab:nth-child(3) svg {
-  color: light-dark(#09785c, #72deba);
-}
+.tab:nth-child(2) .tile { color: light-dark(#bf5b14, #ffc17a); }
+.tab:nth-child(3) .tile { color: light-dark(#09785c, #72deba); }
 
 .tab:is(:hover, [aria-current]) .face {
-  box-shadow: inset 0 -1px 0 var(--border), 0 0 0 1px var(--ring), 0 2px 6px #0002;
-  background: var(--secondary);
+  background: color-mix(in oklab, #3887f8 14%, var(--background));
+  color: light-dark(#17489a, #a8cdff);
 }
 
-.tab:focus-visible .face {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-
-.tab:active .face {
-  box-shadow: inset 0 1px 3px var(--border), 0 0 0 1px var(--ring);
-}
+.tab:active .face { box-shadow: inset 0 1px 3px var(--border), 0 0 0 1px var(--ring); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .tab:is(:hover, :focus-visible) svg {
-    transform: rotate(-12deg) scale(1.14);
-  }
+  .tab:is(:hover, :focus-visible) .tile { transform: rotate(-9deg) scale(1.08); }
 }

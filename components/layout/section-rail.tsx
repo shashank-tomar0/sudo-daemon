@@ -8,7 +8,6 @@ const sections = [
   [sectionIds.about, "About"],
   [sectionIds.connect, "Connect"],
   [sectionIds.experience, "Experience"],
-  [sectionIds.activity, "GitHub activity"],
   [sectionIds.projects, "Projects"],
   [sectionIds.notebook, "Notebook"],
   [sectionIds.stack, "Skills"],
@@ -70,11 +69,11 @@ export function SectionRail() {
             aria-current={active === index ? "location" : undefined}
             onMouseEnter={() => setPreview(index)}
             onFocus={() => setPreview(index)}
-            className="group relative flex h-6 w-14 items-center text-foreground/30 hover:text-foreground focus-visible:text-foreground aria-current:text-foreground"
+            className="group relative flex h-3 w-14 items-center text-foreground/30 hover:text-foreground focus-visible:text-foreground aria-current:text-foreground"
           >
             <span
               aria-hidden
-              className="h-0.5 rounded-r-full bg-current transition-[width,color] duration-300 ease-out"
+              className="h-[1.5px] rounded-r-full bg-current transition-[width,color] duration-300 ease-out"
               style={{ width: [56, 44, 36][distance] ?? 28 }}
             />
             <span className="bg-foreground text-background pointer-events-none absolute left-full ml-2 rounded-md px-2 py-1 text-xs whitespace-nowrap opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">

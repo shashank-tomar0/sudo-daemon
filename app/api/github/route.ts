@@ -25,7 +25,7 @@ const query = `
 type GitHubDay = { date: string; contributionCount: number; contributionLevel: string }
 type Day = { date: string; count: number; level: number }
 
-// Both feeds cover the trailing year. Project only the fields the chart needs.
+// Both feeds cover the trailing year. Validate each entry before summing the count.
 // A broken feed must never turn missing days into a fabricated zero or streak.
 function calendar(input: unknown): Day[] | null {
   if (!Array.isArray(input) || !input.length || input.length > 371) return null
@@ -99,7 +99,7 @@ export async function GET(request: Request) {
 
   const totalContributions = days.reduce((sum, day) => sum + day.count, 0)
   return NextResponse.json(
-    { days, totalContributions },
+    { totalContributions },
     { headers: { "Cache-Control": "public, max-age=0, s-maxage=300, stale-while-revalidate=600" } }
   )
 }

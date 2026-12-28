@@ -1,51 +1,15 @@
-import { ArrowUp, ArrowUpRight, Mail } from "lucide-react"
-
-import { GitHubIcon } from "@/components/icons/brand"
-import { FooterScene } from "@/components/layout/footer-scene"
-import { HatchRule } from "@/components/layout/rules"
-import { profile } from "@/lib/content/profile"
-import styles from "./footer-scene.module.css"
-
-const invitation = "What are you building?"
+import { ArrowUp } from "lucide-react"
+import { FooterScene } from "./footer-scene"
 
 export function Footer() {
   return (
-    <footer className="bg-background relative overflow-hidden">
-      <HatchRule />
-      <FooterScene
-        topLink={
-          <a href="#top" className={styles.topLink}>
-            Back to top <ArrowUp size={14} aria-hidden />
-          </a>
-        }
+    <FooterScene>
+      <a
+        href="#top"
+        className="bg-background/75 flex items-center gap-2 rounded-full border border-white/30 px-4 py-2.5 font-mono text-[11px] tracking-wider shadow-sm backdrop-blur-sm transition-colors hover:bg-background"
       >
-        <h2 className="text-center font-serif text-2xl leading-snug tracking-tight text-balance italic sm:text-[28px]">
-          {invitation.split(" ").map((word, index) => (
-            <span key={word}>
-              {index > 0 && " "}
-              <span className={styles.word} style={{ animationDelay: `${index * 75}ms` }}>
-                {word}
-              </span>
-            </span>
-          ))}
-        </h2>
-        <div className={styles.links}>
-          <a href={`mailto:${profile.email}`}>
-            <Mail size={15} aria-hidden />
-            Email me
-          </a>
-          <a href={profile.github} target="_blank" rel="noopener noreferrer">
-            <GitHubIcon className="size-3.5" />
-            GitHub
-            <ArrowUpRight size={13} aria-hidden />
-          </a>
-        </div>
-        <p className={styles.credit}>
-          © {new Date().getFullYear()} {profile.name} · India
-        </p>
-      </FooterScene>
-    </footer>
+        Back to top <ArrowUp size={13} aria-hidden />
+      </a>
+    </FooterScene>
   )
 }
-
-export default Footer

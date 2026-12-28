@@ -1,3 +1,4 @@
+import { SideNote } from "@/components/layout/side-note"
 import Link from "next/link"
 import { MoveRight } from "lucide-react"
 
@@ -11,7 +12,8 @@ import { notes } from "@/lib/content/notebook"
 
 export function NotebookSection() {
   return (
-    <section aria-labelledby={sectionIds.notebook}>
+    <section className="relative" aria-labelledby={sectionIds.notebook}>
+      <SideNote>Notes from<br />the workbench</SideNote>
       <SectionHeading id={sectionIds.notebook}>Notebook</SectionHeading>
       <NoteList items={notes.slice(0, 2)} compact />
       <HatchRule />

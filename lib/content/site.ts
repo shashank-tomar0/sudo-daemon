@@ -26,7 +26,6 @@ export const sectionIds = {
   projects: "projects",
   notebook: "notebook",
   stack: "stack",
-  activity: "activity",
   achievements: "achievements",
   contact: "contact",
 } as const

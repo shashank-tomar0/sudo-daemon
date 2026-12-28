@@ -1,10 +1,11 @@
 "use client"
 
 import Link from "next/link"
+import { useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
 import { Menu, FolderOpen, NotebookText, Send } from "lucide-react"
 
-import { Container } from "@/components/layout/container"
+import { ContributionCount } from "@/components/home/github-activity"
 import { MusicToggle } from "@/components/common/music-toggle"
 import { SoundToggle } from "@/components/common/sound-toggle"
 import { ThemeToggle } from "@/components/common/theme-toggle"
@@ -28,87 +29,107 @@ const icons = { Projects: FolderOpen, Notebook: NotebookText, Contact: Send }
 
 export function Navbar() {
   const pathname = usePathname()
+  const header = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const node = header.current
+    if (!node) return
+    const update = () => {
+      const solid = String(window.scrollY > 50 || pathname !== "/")
+      if (node.dataset.solid !== solid) node.dataset.solid = solid
+    }
+    update()
+    window.addEventListener("scroll", update, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", update)
+    }
+  }, [pathname])
   const { open, setOpen } = useCommandMenu()
 
   return (
     <>
-      {/* Full-bleed so full-width rules scrolling underneath stay hidden. */}
-      <div className="bg-background/95 sticky top-0 isolate z-50 w-full pt-2 backdrop-blur-md">
-        <Container>
-          <div className="screen-line-top screen-line-bottom relative flex w-full items-center justify-between gap-1 px-1 py-1 sm:px-4">
-            <Link
-              href="/"
-              aria-current={pathname === "/" ? "page" : undefined}
-              className="flex h-11 items-center focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-[3px]"
-            >
-              <span className="font-pixel text-xl max-[355px]:text-base leading-none sm:text-2xl tracking-wide uppercase">
-                {profile.wordmark}
-              </span>
-              <span className="sr-only">- home</span>
-            </Link>
+      <div
+        ref={header}
+        data-solid={pathname !== "/"}
+        className="floating-nav pointer-events-none sticky top-3 z-50 mx-auto -mb-11 flex h-11 w-full max-w-[768px] items-center justify-between gap-1 px-4 sm:top-4 sm:px-6"
+      >
+        <Link
+          href="/"
+          aria-current={pathname === "/" ? "page" : undefined}
+          className="mr-auto flex h-11 items-center md:mr-0 focus-visible:ring-ring/50 rounded-sm outline-none focus-visible:ring-[3px]"
+        >
+          <svg width="44" height="44" viewBox="0 0 44 44" className="rounded-xl bg-background shadow-sm" aria-hidden>
+            <defs>
+              <pattern id="monogram" width="3" height="3" patternUnits="userSpaceOnUse">
+                <rect width="2.6" height="2.6" fill="currentColor" />
+              </pattern>
+            </defs>
+            <path fill="url(#monogram)" className="text-blue-700! dark:text-sky-400!" d="M12 10h21v6H17v4h15v3h3v8h-3v3H10v-6h18v-4H13v-3h-3v-8h2z" />
+          </svg>
+          <span className="sr-only">{profile.name} home</span>
+        </Link>
 
-            <nav aria-label="Main" className="hidden items-center gap-2 md:flex">
-              {navLinks.map(({ name, href }) => {
-                const Icon = icons[name]
-                const current = pathname === href || pathname.startsWith(href + "/")
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-current={current ? "page" : undefined}
-                    className={styles.tab}
-                  >
-                    <span className={styles.face}>
-                      <Icon aria-hidden size={14} />
-                      {name}
-                    </span>
-                  </Link>
-                )
-              })}
-            </nav>
+        <nav aria-label="Main" className="mr-auto ml-3 hidden items-center gap-1.5 md:flex">
+          {navLinks.map(({ name, href }) => {
+            const Icon = icons[name]
+            const current = pathname === href || pathname.startsWith(href + "/")
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={current ? "page" : undefined}
+                className={styles.tab}
+              >
+                <span className={styles.face}>
+                  {name}
+                </span>
+                <span className={styles.tile}><Icon aria-hidden size={17} /></span>
+              </Link>
+            )
+          })}
+        </nav>
 
-            <div className="flex items-center gap-0.5 sm:gap-1">
-              <CommandTrigger
-                onClick={() => setOpen(true)}
-                className="h-11 justify-center gap-1.5 border-0 bg-transparent px-2 max-md:w-10 max-md:px-0 max-md:[&_svg]:size-4"
-              />
-              <div className="bg-secondary flex rounded-full">
-                <MusicToggle />
-                <SoundToggle className="size-9 sm:size-10" />
-                <ThemeToggle className="size-9 sm:size-10" />
-              </div>
-
-              <div className="md:hidden">
-                <DropdownMenu modal={false}>
-                  <DropdownMenuTrigger asChild>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-10 rounded-full"
-                      aria-label="Open menu"
-                    >
-                      <Menu className="size-[18px]" aria-hidden />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" sideOffset={8} className="w-48">
-                    <DropdownMenuItem asChild>
-                      <Link href="/" className="h-11 w-full cursor-pointer">
-                        Home
-                      </Link>
-                    </DropdownMenuItem>
-                    {navLinks.map((link) => (
-                      <DropdownMenuItem key={link.name} asChild>
-                        <Link href={link.href} className="h-11 w-full cursor-pointer">
-                          {link.name}
-                        </Link>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </div>
+        <div className="flex items-center gap-1.5">
+          <CommandTrigger
+            onClick={() => setOpen(true)}
+            className="tool-face w-8 justify-center rounded-lg p-0 [&_svg]:size-4 [&_span]:hidden [&_kbd]:hidden"
+          />
+          <ContributionCount />
+          <div className="tool-face flex items-center rounded-lg">
+            <MusicToggle />
+            <SoundToggle className="hidden size-9 md:flex" />
+            <ThemeToggle className="size-9" />
           </div>
-        </Container>
+
+          <div className="mobile-menu fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-6 md:hidden">
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="bg-foreground text-background h-8 rounded-full px-3 text-xs shadow-md hover:bg-foreground hover:text-background"
+                  aria-label="Open menu"
+                >
+                  <span>Menu</span> <Menu className="size-3.5" aria-hidden />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent side="top" align="start" sideOffset={8} className="w-48">
+                <DropdownMenuItem asChild>
+                  <Link href="/" className="h-11 w-full cursor-pointer">
+                    Home
+                  </Link>
+                </DropdownMenuItem>
+                <div className="flex items-center justify-between px-2 text-sm">Click sounds <SoundToggle className="size-10" /></div>
+                {navLinks.map((link) => (
+                  <DropdownMenuItem key={link.name} asChild>
+                    <Link href={link.href} className="h-11 w-full cursor-pointer">
+                      {link.name}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
       </div>
 
       <CommandMenu open={open} onOpenChange={setOpen} />

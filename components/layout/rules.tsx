@@ -10,7 +10,7 @@ export function HatchRule({ className }: { className?: string }) {
   return (
     <div
       aria-hidden
-      className={cn("bg-border h-px w-full shrink-0", className)}
+      className={cn("border-border h-6 w-full shrink-0 border-y border-dashed bg-muted/20", className)}
     />
   )
 }

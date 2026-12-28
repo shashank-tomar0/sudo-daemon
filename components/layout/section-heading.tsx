@@ -21,13 +21,13 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "screen-line-bottom relative flex w-full items-center justify-between gap-4 px-4 py-1",
+        "screen-line-bottom relative flex w-full items-center justify-between gap-4 px-6 py-2",
         className
       )}
     >
       <Tag
         id={id}
-        className="scroll-mt-20 text-xl font-normal tracking-tight sm:text-2xl"
+        className="scroll-mt-20 text-xl font-semibold tracking-tight"
       >
         {children}
       </Tag>
@@ -39,7 +39,7 @@ export function SectionHeading({
 /** Small uppercase-adjacent label used above page titles. */
 export function Eyebrow({ children }: { children: React.ReactNode }) {
   return (
-    <div className="screen-line-bottom relative w-full px-4 py-1">
+    <div className="screen-line-bottom relative w-full px-6 py-2">
       <p className="text-xl font-medium text-neutral-400 sm:text-2xl dark:text-neutral-500">
         {children}
       </p>

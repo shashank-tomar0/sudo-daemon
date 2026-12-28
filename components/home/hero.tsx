@@ -12,24 +12,20 @@ import { profile } from "@/lib/content/profile"
 export function Hero() {
   return (
     <header className="flex w-full items-start">
-      <div className="p-3 sm:p-4">
+      <div className="py-2 pr-3 pl-6 sm:pr-4 sm:pl-6">
         <AvatarSwitch />
       </div>
 
-      {/* Same top padding as the portrait's box, so the first line of
-          text sits on the portrait's top edge instead of centring
-          against it - the avatar column is taller now that it carries
-          the switch beneath the image. */}
-      <div className="flex min-w-0 flex-1 flex-col gap-0 pt-3 sm:pt-4">
-        <h1 className="text-xl font-medium text-neutral-700 md:text-2xl dark:text-neutral-50">
-          {profile.name}
+      <div className="flex min-w-0 flex-1 flex-col gap-0 pt-2 pr-2">
+        <h1 className="name-type text-2xl font-normal text-foreground md:text-[27px] dark:text-neutral-50">
+          {profile.name} <span aria-hidden className="inline-block text-base">✌️</span>
         </h1>
 
-        <p className="flex min-h-6 items-center text-sm font-medium text-neutral-500/80 md:text-base dark:text-neutral-400">
+        <p className="flex min-h-6 items-center text-sm font-medium text-muted-foreground md:text-base dark:text-neutral-400">
           <RoleCycle roles={profile.roles} />
         </p>
 
-        <div className="mt-2 flex flex-wrap items-center gap-1 min-[370px]:gap-2 max-[369px]:[&>a]:px-1">
+        <div className="mt-2 mb-4 flex flex-wrap items-center gap-1 min-[370px]:gap-2 max-[369px]:[&>a]:px-1">
           <a
             href={profile.resumeUrl}
             target="_blank"

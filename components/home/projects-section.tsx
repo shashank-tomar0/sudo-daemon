@@ -1,3 +1,4 @@
+import { SideNote } from "@/components/layout/side-note"
 import Link from "next/link"
 import { MoveRight } from "lucide-react"
 
@@ -10,7 +11,8 @@ import { sectionIds } from "@/lib/content/site"
 
 export function ProjectsSection() {
   return (
-    <section aria-labelledby={sectionIds.projects}>
+    <section className="relative" aria-labelledby={sectionIds.projects}>
+      <SideNote side="left">Built for the<br />devices you own</SideNote>
       <SectionHeading id={sectionIds.projects}>Projects</SectionHeading>
       {/* Two here; the rest live behind "See all projects". */}
       <ProjectGrid projects={projects.slice(0, 2)} />

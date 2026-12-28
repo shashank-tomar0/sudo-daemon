@@ -19,7 +19,7 @@ export function Container({
   as?: "div" | "section" | "header" | "footer" | "nav"
 }) {
   return (
-    <Tag className={cn("mx-auto w-full px-4 md:max-w-[715px] md:px-0", className)}>
+    <Tag className={cn("mx-auto w-full max-w-[768px]", className)}>
       {children}
     </Tag>
   )
